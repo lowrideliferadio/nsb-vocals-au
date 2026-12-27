@@ -10,13 +10,13 @@ permissions:
 
 jobs:
   build-macos-au:
-    runs-on: macos-latest
+    runs-on: macos-14
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run C++20 DSP Verification Suite
+      - name: Run C++20 DSP + AI Agent Verification Suite
         run: |
           clang++ -std=c++20 -O2 -Wall -Wextra tests/test_dsp.cpp -o /tmp/test_dsp
           /tmp/test_dsp
@@ -25,38 +25,49 @@ jobs:
         run: |
           cmake -B build -G Xcode \
             -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+            -DCMAKE_BUILD_TYPE=Release
 
       - name: Build N.S.B Vocals Audio Unit (Release)
         run: |
           cmake --build build --config Release --target NSBVocals_AU -- -jobs 4
 
-      - name: Verify Universal Binary & Ad-Hoc Codesign
+      - name: Verify Universal Binary (arm64 + x86_64) & Ad-Hoc Codesign
         run: |
+          set -euo pipefail
           AU_PATH="build/NSBVocals_artefacts/Release/AU/N.S.B Vocals.component"
           test -d "$AU_PATH"
-          lipo -info "$AU_PATH/Contents/MacOS/N.S.B Vocals"
+          LIPO_OUT=$(lipo -info "$AU_PATH/Contents/MacOS/N.S.B Vocals")
+          echo "$LIPO_OUT" | tee lipo_info.txt
+          echo "$LIPO_OUT" | grep -q "arm64"
+          echo "$LIPO_OUT" | grep -q "x86_64"
           codesign --force --deep --sign - "$AU_PATH"
           codesign --verify --deep --strict --verbose=2 "$AU_PATH"
 
       - name: Install AU & Run Apple auval Validation
         run: |
+          set -euo pipefail
           AU_PATH="build/NSBVocals_artefacts/Release/AU/N.S.B Vocals.component"
           mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
           rm -rf "$HOME/Library/Audio/Plug-Ins/Components/N.S.B Vocals.component"
           cp -R "$AU_PATH" "$HOME/Library/Audio/Plug-Ins/Components/"
+          xattr -cr "$HOME/Library/Audio/Plug-Ins/Components/N.S.B Vocals.component" 2>/dev/null || true
           killall -9 AudioComponentRegistrar 2>/dev/null || true
-          sleep 2
-          auval -a | grep -i "NSBV" || true
+          sleep 3
+          auval -a | grep -i "NSBV" | tee auval_list.txt
           auval -v aufx NSBV NSBv | tee auval_report.txt
+          grep -q "AU VALIDATION SUCCEEDED" auval_report.txt
 
       - name: Build Double-Click macOS .pkg Installer & .zip Bundle
         run: |
+          set -euo pipefail
+          chmod +x packaging/scripts/postinstall
           mkdir -p dist/pkg_root/Library/Audio/Plug-Ins/Components dist/zip_stage dist/out
           cp -R "build/NSBVocals_artefacts/Release/AU/N.S.B Vocals.component" \
                 "dist/pkg_root/Library/Audio/Plug-Ins/Components/"
           pkgbuild \
             --root dist/pkg_root \
+            --scripts packaging/scripts \
             --identifier com.nsbaudio.nsbvocals.au \
             --version 1.0.0 \
             --install-location / \
@@ -66,11 +77,12 @@ jobs:
             "dist/out/N.S.B-Vocals-Installer.pkg"
 
           cp -R "build/NSBVocals_artefacts/Release/AU/N.S.B Vocals.component" dist/zip_stage/
-          cp "packaging/READ ME.txt" dist/zip_stage/
+          cp "packaging/INSTALL README.txt" dist/zip_stage/
           cp "dist/out/N.S.B-Vocals-Installer.pkg" dist/zip_stage/
           (cd dist/zip_stage && zip -r -y "../out/N.S.B-Vocals-Mac.zip" .)
 
           cp auval_report.txt dist/out/auval_report.txt
+          cp lipo_info.txt dist/out/lipo_info.txt
           ls -lh dist/out/
 
       - name: Upload Build Artifacts
@@ -85,12 +97,13 @@ jobs:
           tag_name: v1.0.0
           name: "N.S.B Vocals v1.0.0 (Universal macOS Logic Pro AU)"
           body: |
-            Universal macOS Audio Unit (`arm64` Apple Silicon + `x86_64` Intel) for Logic Pro.
-            Validated with Apple `auval -v aufx NSBV NSBv`.
+            Universal macOS Audio Unit (`arm64` Apple Silicon + `x86_64` Intel) for Logic Pro with embedded **Intelligent Vocal AI Agent**, 10 studio presets, backlit analog VU meters, 32-segment LED light meters, and zero-latency vocal cleanup.
+            Validated with Apple `auval -v aufx NSBV NSBv` (`AU VALIDATION SUCCEEDED`).
 
-            - **N.S.B-Vocals-Installer.pkg** — Double-click macOS installer (no Terminal required).
-            - **N.S.B-Vocals-Mac.zip** — Contains the `.component`, `.pkg` installer, and `READ ME.txt`.
+            - **N.S.B-Vocals-Installer.pkg** — Double-click macOS installer (automatically clears quarantine, sets permissions, and refreshes Logic Pro's Audio Unit cache; no Terminal required). If Gatekeeper warns, Right-Click -> Open -> Open.
+            - **N.S.B-Vocals-Mac.zip** — Contains `N.S.B-Vocals-Installer.pkg`, `N.S.B Vocals.component`, and `INSTALL README.txt`.
           files: |
             dist/out/N.S.B-Vocals-Installer.pkg
             dist/out/N.S.B-Vocals-Mac.zip
             dist/out/auval_report.txt
+            dist/out/lipo_info.txt

@@ -14,11 +14,16 @@ struct PresetDef {
 };
 
 constexpr PresetDef kPresets[] = {
-    { "Instant Clean",     true, 55.0f, 35.0f, 42.0f, 45.0f,  0.0f,  0.0f },
-    { "Raw Rap",           true, 65.0f, 45.0f, 38.0f, 62.0f,  0.0f,  1.0f },
-    { "Bright Hook",       true, 75.0f, 30.0f, 52.0f, 52.0f, 24.0f,  0.5f },
-    { "Heavy Room Rescue", true, 72.0f, 68.0f, 45.0f, 55.0f,  0.0f,  0.5f },
-    { "Dark Slap Echo",    true, 58.0f, 38.0f, 45.0f, 50.0f, 42.0f,  0.0f }
+    { "01 \xc2\xb7 Instant Clean",     true,  55.0f, 35.0f, 42.0f, 45.0f,  0.0f,  0.0f },
+    { "02 \xc2\xb7 Raw Rap",           true,  68.0f, 52.0f, 38.0f, 64.0f,  0.0f,  1.0f },
+    { "03 \xc2\xb7 Dark Grime Lead",   true,  74.0f, 46.0f, 44.0f, 58.0f, 14.0f,  0.8f },
+    { "04 \xc2\xb7 Bright Hook",       true,  78.0f, 30.0f, 52.0f, 52.0f, 24.0f,  0.5f },
+    { "05 \xc2\xb7 Heavy Room Rescue", true,  76.0f, 72.0f, 46.0f, 56.0f,  0.0f,  0.5f },
+    { "06 \xc2\xb7 Bedroom Mic Fix",   true,  66.0f, 58.0f, 68.0f, 50.0f,  0.0f,  0.4f },
+    { "07 \xc2\xb7 Ad-Lib Echo",       true,  72.0f, 48.0f, 50.0f, 60.0f, 48.0f,  0.0f },
+    { "08 \xc2\xb7 Radio Ready",       true,  64.0f, 42.0f, 56.0f, 74.0f,  0.0f,  1.2f },
+    { "09 \xc2\xb7 Silky Melodic",     true,  60.0f, 22.0f, 48.0f, 44.0f, 28.0f,  0.3f },
+    { "10 \xc2\xb7 Late Night Slap",   true,  58.0f, 38.0f, 45.0f, 50.0f, 36.0f,  0.0f }
 };
 constexpr int kNumPresets = static_cast<int>(sizeof(kPresets) / sizeof(kPresets[0]));
 } // namespace
@@ -28,7 +33,7 @@ const juce::StringArray& NSBVocalsAudioProcessor::getPresetNames()
     static const juce::StringArray names = [] {
         juce::StringArray arr;
         for (int i = 0; i < kNumPresets; ++i)
-            arr.add(kPresets[i].name);
+            arr.add(juce::String::fromUTF8(kPresets[i].name));
         return arr;
     }();
     return names;
@@ -136,7 +141,6 @@ void NSBVocalsAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     if (numSamples <= 0 || numOutCh <= 0)
         return;
 
-    // Clear any extra channels beyond stereo
     for (int ch = 2; ch < numOutCh; ++ch)
         buffer.clear(ch, 0, numSamples);
 
@@ -186,7 +190,7 @@ void NSBVocalsAudioProcessor::setCurrentProgram(int index)
 const juce::String NSBVocalsAudioProcessor::getProgramName(int index)
 {
     if (index >= 0 && index < kNumPresets)
-        return kPresets[index].name;
+        return juce::String::fromUTF8(kPresets[index].name);
     return {};
 }
 

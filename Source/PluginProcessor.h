@@ -40,6 +40,7 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     nsb::Telemetry& getTelemetry() noexcept { return dsp.telemetry; }
+    void requestReanalyze() noexcept { dsp.requestReanalyze(); }
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 

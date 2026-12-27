@@ -18,6 +18,22 @@ FetchContent_MakeAvailable(JUCE)
 juce_add_binary_data(NSBVocalsAssets
     SOURCES
         Assets/nsbz_logo.png
+        Assets/chassis_bg.png
+        Assets/knob_steel_strip_65.png
+        Assets/knob_gold_strip_65.png
+        Assets/vu_bezel_gr.png
+        Assets/vu_bezel_out.png
+        Assets/vu_glass_overlay.png
+        Assets/led_housing.png
+        Assets/btn_auto_on.png
+        Assets/btn_auto_off.png
+        Assets/btn_bypass_on.png
+        Assets/btn_bypass_off.png
+        Assets/jewel_off.png
+        Assets/jewel_green.png
+        Assets/jewel_amber.png
+        Assets/jewel_cyan.png
+        Assets/rack_bolt.png
 )
 
 juce_add_plugin(NSBVocals
