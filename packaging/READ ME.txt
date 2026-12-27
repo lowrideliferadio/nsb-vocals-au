@@ -1,0 +1,24 @@
+N.S.B VOCALS — Logic Pro Audio Unit (Universal Apple Silicon + Intel Mac)
+==========================================================================
+
+EASY INSTALL (NO TERMINAL NEEDED):
+1. Double-click "N.S.B-Vocals-Installer.pkg" and follow the on-screen steps.
+   (If macOS says the developer cannot be verified, right-click the .pkg -> Open -> Open.)
+2. Quit and reopen Logic Pro.
+3. On any Mono or Stereo vocal track, click an Audio FX slot ->
+   Audio Units -> N.S.B Audio -> N.S.B Vocals.
+
+MANUAL INSTALL (IF USING THE ZIP):
+1. Copy "N.S.B Vocals.component" into:
+   /Library/Audio/Plug-Ins/Components/
+   (or ~/Library/Audio/Plug-Ins/Components/)
+2. Quit and reopen Logic Pro.
+
+QUICK START:
+- AUTO MODE is ON by default — drop it on a raw vocal and it immediately cuts
+  85 Hz rumble, gates room hiss, carves boxiness/mud, tames harsh S-sounds,
+  and levels the vocal upfront with a -0.5 dBTP no-clip ceiling.
+- Turn up ECHO when you want tempo-synced studio vocal slap/echo (it auto-ducks
+  while you rap/sing so the words stay crystal clear).
+- Try the 5 built-in presets: Instant Clean, Raw Rap, Bright Hook,
+  Heavy Room Rescue, Dark Slap Echo.
